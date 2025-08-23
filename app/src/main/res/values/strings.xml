@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">拼音查询</string>
+    <string name="query_word">单词模式</string>
+    <string name="query_sentence">句子模式</string>
+    <string name="query_history">历史记录</string>
+    <string name="title_activity_words">WordsActivity</string>
+    <string name="title_activity_sentence">SentenceActivity</string>
+    <string name="title_activity_history">HistoryActivity</string>
+</resources>

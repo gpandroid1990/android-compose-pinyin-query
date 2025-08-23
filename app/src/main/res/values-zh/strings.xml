@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">拼音查询</string>
+    <string name="query_word">单词模式</string>
+    <string name="query_sentence">句子模式</string>
+    <string name="query_history">历史记录</string>
+</resources>
