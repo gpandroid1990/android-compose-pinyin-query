@@ -1,10 +1,24 @@
+import org.gradle.kotlin.dsl.implementation
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+    id("io.objectbox")   // ✅ 这里不用再写版本
 }
 
 android {
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("./pinyin.keystore")
+            storePassword = "18702941907"
+            keyAlias = "pinyin"
+            keyPassword = "18702941907"
+        }
+    }
     namespace = "com.tibbytang.chinese.pinyin.query"
     compileSdk = 36
 
@@ -12,19 +26,55 @@ android {
         applicationId = "com.tibbytang.chinese.pinyin.query"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
-
+        versionCode = 11
+        versionName = "2.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String",
+                "PINYIN_BANNER_ADS",
+                "\"ca-app-pub-3940256099942544/6300978111\""
+            )
+            buildConfigField(
+                "String",
+                "PINYIN_INTERSITIAL_ADS",
+                "\"ca-app-pub-3940256099942544/1033173712\""
+            )
+            buildConfigField(
+                "String",
+                "PINYIN_SCREEN_ADS",
+                "\"ca-app-pub-3940256099942544/1033173712\""
+            )
+            buildConfigField("String", "APP_NAME", "\"pinyin-query\"")
+            signingConfig = signingConfigs.getByName("release")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField(
+                "String",
+                "PINYIN_BANNER_ADS",
+                "\"ca-app-pub-7840973199977105/3393734429\""
+            )
+            buildConfigField(
+                "String",
+                "PINYIN_INTERSITIAL_ADS ",
+                "\"ca-app-pub-7840973199977105/6917104511\""
+            )
+            buildConfigField(
+                "String",
+                "PINYIN_SCREEN_ADS",
+                "\"ca-app-pub-7840973199977105/1297500181\""
+            )
+
+            buildConfigField("String", "APP_NAME", "\"pinyin-query\"")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
@@ -36,6 +86,11 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    lint {
+        abortOnError = false
     }
 }
 
@@ -49,6 +104,18 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.foundation.layout)
+    implementation(libs.play.services.ads)
+    implementation(libs.xlog)
+    // Import the Firebase BoM
+    implementation(platform(libs.firebase.bom))
+    // When using the BoM, you don't specify versions in Firebase library dependencies
+
+    // Declare the dependency for the Firebase SDK for Google Analytics
+    implementation(libs.firebase.analytics.ktx)
+    implementation(libs.firebase.crashlytics.ktx)
+    implementation(libs.drakeet.multitype)
+    implementation(libs.hanlp)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

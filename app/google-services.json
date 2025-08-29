@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "577601339495",
+    "project_id": "app1-483c1",
+    "storage_bucket": "app1-483c1.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577601339495:android:7b03b6e1bf9c60d6ed94c2",
+        "android_client_info": {
+          "package_name": "com.tibbytang.android.tradiationnal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "577601339495-bd46o0l82qo78r2ckh9d6d3ivg2emna0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVn8yYt4Q8cRKQH7e7k94r9R4c3cJdk6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "577601339495-bd46o0l82qo78r2ckh9d6d3ivg2emna0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577601339495:android:33cf5190fe27aadded94c2",
+        "android_client_info": {
+          "package_name": "com.tibbytang.chinese.pinyin.query"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "577601339495-bd46o0l82qo78r2ckh9d6d3ivg2emna0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVn8yYt4Q8cRKQH7e7k94r9R4c3cJdk6Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "577601339495-bd46o0l82qo78r2ckh9d6d3ivg2emna0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
