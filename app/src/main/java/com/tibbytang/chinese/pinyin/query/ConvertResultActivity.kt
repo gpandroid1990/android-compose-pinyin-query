@@ -1,6 +1,7 @@
 package com.tibbytang.chinese.pinyin.query
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,18 +30,28 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.hankcs.hanlp.HanLP
+import com.tibbytang.chinese.pinyin.query.respository.HanZiRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ConvertResultActivity : ComponentActivity() {
     private var tone: Boolean = true
     private var mode: Boolean = true
     private var content: String = ""
+    private var type: String = "2"
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,8 +60,10 @@ class ConvertResultActivity : ComponentActivity() {
         tone = intent.extras?.getBoolean("tone") ?: true
         mode = intent.extras?.getBoolean("mode") ?: true
         content = intent.extras?.getString("content") ?: ""
+        type = intent.extras?.getString("type") ?: "2"
         setContent {
             AndroidcomposepinyinqueryTheme {
+                val localContext = LocalContext.current
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
@@ -66,19 +79,43 @@ class ConvertResultActivity : ComponentActivity() {
                                 }
                             }
                         )
-                    },
+                    }, bottomBar = {
+                        Button(
+                            onClick = {
+                                HanZiRepository().upsert(content, 2)
+                                Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
+                                .navigationBarsPadding() // 👈 自动加上导航栏高度
+                        ) {
+                            Text("保存")
+                        }
+                    }
                 ) { innerPadding ->
-                    HanziPinyinGrid(tone, mode, content, modifier = Modifier.padding(innerPadding))
+                    HanziPinyinGrid(
+                        tone,
+                        mode,
+                        content,
+                        paddingValues = innerPadding
+                    )
                 }
             }
         }
     }
 }
 
-data class HanziItem(val hanzi: String, val pinyin: String)
+data class HanziItem(val id: Long = 0, val hanzi: String, val pinyin: String)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HanziPinyinGrid(tone: Boolean, mode: Boolean, content: String, modifier: Modifier) {
+fun HanziPinyinGrid(
+    tone: Boolean,
+    mode: Boolean,
+    content: String,
+    paddingValues: PaddingValues
+) {
     // 用状态保存数据
     var items by remember { mutableStateOf<List<HanziItem>>(emptyList()) }
 
@@ -92,7 +129,14 @@ fun HanziPinyinGrid(tone: Boolean, mode: Boolean, content: String, modifier: Mod
         contentPadding = PaddingValues(2.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.fillMaxSize()
+        modifier = Modifier
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = paddingValues.calculateTopPadding(),
+                bottom = paddingValues.calculateBottomPadding()
+            )
+            .fillMaxSize()
     ) {
         items(items) { item ->
             HanziPinyinCard(item)
@@ -119,7 +163,7 @@ suspend fun loadHanziItems(tone: Boolean, mode: Boolean, content: String): List<
             if (!mode) {
                 text = ""
             }
-            hanziItems.add(HanziItem(text, pinyin))
+            hanziItems.add(HanziItem(0, text, pinyin))
         }
     }
     return hanziItems
@@ -144,7 +188,7 @@ fun HanziPinyinCard(item: HanziItem) {
                 text = item.pinyin,
                 style = MaterialTheme.typography.bodyMedium
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             // 汉字
             Text(
                 text = item.hanzi,
@@ -153,3 +197,5 @@ fun HanziPinyinCard(item: HanziItem) {
         }
     }
 }
+
+

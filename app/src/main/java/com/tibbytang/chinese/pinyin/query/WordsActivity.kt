@@ -1,19 +1,22 @@
 package com.tibbytang.chinese.pinyin.query
 
 import android.os.Bundle
-import android.view.View
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -35,11 +38,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.lifecycleScope
-import com.elvishew.xlog.XLog
-import com.hankcs.hanlp.HanLP
+import com.tibbytang.chinese.pinyin.query.respository.HanZiRepository
 import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryTheme
 import com.tibbytang.chinese.pinyin.query.utils.StringUtils
 import kotlinx.coroutines.Dispatchers
@@ -53,30 +54,48 @@ class WordsActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AndroidcomposepinyinqueryTheme {
-                Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
-                    CenterAlignedTopAppBar(
-                        title = {
-                            Text(resources.getString(R.string.query_word))
-                        }, navigationIcon = {
-                            IconButton(onClick = { finish() }) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back"
-                                )
+                val localContext = LocalContext.current
+                var inputText by remember { mutableStateOf("") }   // 状态提升
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    topBar = {
+                        CenterAlignedTopAppBar(
+                            title = { Text(resources.getString(R.string.query_word)) },
+                            navigationIcon = {
+                                IconButton(onClick = { finish() }) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = "Back"
+                                    )
+                                }
                             }
+                        )
+                    },
+                    bottomBar = {
+                        Button(
+                            onClick = {
+                                // 这里可以拿到输入的值
+                                val text = inputText
+                                HanZiRepository().upsert(text, 1) // 比如 type=1
+                                Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .navigationBarsPadding() // 👈 自动加上导航栏高度
+                        ) {
+                            Text("保存")
                         }
-                    )
-                }, bottomBar = {
-                    Button(
-                        onClick = { /* TODO: 保存逻辑 */ },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text("保存")
                     }
-                }) { innerPadding ->
-                    PinyinQueryPage(modifier = Modifier.padding(innerPadding))
+                ) { innerPadding ->
+                    val topPadding = innerPadding.calculateTopPadding()
+                    var bottomPadding = innerPadding.calculateBottomPadding()
+                    if (bottomPadding > 0.dp) bottomPadding -= 10.dp
+                    PinyinQueryPage(
+                        modifier = Modifier.padding(top = topPadding, bottom = bottomPadding),
+                        inputText = inputText,
+                        onTextChange = { inputText = it }
+                    )
                 }
             }
         }
@@ -84,10 +103,14 @@ class WordsActivity : ComponentActivity() {
 }
 
 @Composable
-fun PinyinQueryPage(modifier: Modifier = Modifier) {
-    var inputText by remember { mutableStateOf("") }
+fun PinyinQueryPage(
+    modifier: Modifier = Modifier,
+    inputText: String,
+    onTextChange: (String) -> Unit
+) {
     val scope = rememberCoroutineScope()
     var pinyinResult by remember { mutableStateOf("") }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -96,11 +119,11 @@ fun PinyinQueryPage(modifier: Modifier = Modifier) {
         OutlinedTextField(
             value = inputText,
             onValueChange = {
-                inputText = it
+                onTextChange(it)
                 // 异步拼音转换
                 scope.launch {
                     pinyinResult = withContext(Dispatchers.Default) {
-                        StringUtils.convertToPinyin1(it)
+                        StringUtils.convertToPinyin(it)
                     }
                 }
             },
@@ -110,7 +133,6 @@ fun PinyinQueryPage(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 大卡片显示拼音
         if (inputText.isNotEmpty()) {
             Card(
                 modifier = Modifier
@@ -118,16 +140,17 @@ fun PinyinQueryPage(modifier: Modifier = Modifier) {
                     .weight(1f),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Box(
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.TopStart
+                        .padding(16.dp)
                 ) {
-                    Text(
-                        text = pinyinResult,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    item {
+                        Text(
+                            text = pinyinResult,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
                 }
             }
         }

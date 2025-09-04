@@ -53,7 +53,15 @@ class MainActivity : ComponentActivity() {
                             }
                         )
                     }) { innerPadding ->
-                    HomePage(modifier = Modifier.padding(innerPadding))
+                    val topPadding = innerPadding.calculateTopPadding()
+                    var bottomPadding = innerPadding.calculateBottomPadding()
+                    if (bottomPadding > 0.dp) bottomPadding -= 10.dp
+                    HomePage(
+                        modifier = Modifier.padding(
+                            top = topPadding,
+                            bottom = bottomPadding
+                        )
+                    )
                 }
             }
         }
@@ -67,13 +75,13 @@ fun HomePage(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp),
-        verticalArrangement = Arrangement.Center,  // 垂直居中
+//        verticalArrangement = Arrangement.Center,  // 垂直居中
         horizontalAlignment = Alignment.CenterHorizontally // 水平居中
     ) {
         FeatureCard(
             text = stringResource(R.string.query_word),
             onClick = {
-                if (FastClickUtil.isNotFastClick()){
+                if (FastClickUtil.isNotFastClick()) {
                     context.startActivity(Intent(context, WordsActivity::class.java))
                 }
             }
@@ -81,7 +89,7 @@ fun HomePage(modifier: Modifier = Modifier) {
         FeatureCard(
             text = stringResource(R.string.query_sentence),
             onClick = {
-                if (FastClickUtil.isNotFastClick()){
+                if (FastClickUtil.isNotFastClick()) {
                     context.startActivity(Intent(context, SentenceActivity::class.java))
                 }
             }
@@ -89,8 +97,16 @@ fun HomePage(modifier: Modifier = Modifier) {
         FeatureCard(
             text = stringResource(R.string.query_history),
             onClick = {
-                if (FastClickUtil.isNotFastClick()){
+                if (FastClickUtil.isNotFastClick()) {
                     context.startActivity(Intent(context, HistoryActivity::class.java))
+                }
+            }
+        )
+        FeatureCard(
+            text = stringResource(R.string.app_about),
+            onClick = {
+                if (FastClickUtil.isNotFastClick()) {
+                    context.startActivity(Intent(context, AboutActivity::class.java))
                 }
             }
         )

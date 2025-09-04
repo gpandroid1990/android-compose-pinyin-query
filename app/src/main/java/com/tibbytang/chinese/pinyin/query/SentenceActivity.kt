@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -73,7 +74,7 @@ class SentenceActivity : ComponentActivity() {
 
 @Composable
 fun SentencePage(modifier: Modifier = Modifier) {
-    val context = LocalContext.current;
+    val context = LocalContext.current
     var inputText by remember { mutableStateOf("") }
 
     // 选项状态
@@ -155,11 +156,13 @@ fun SentencePage(modifier: Modifier = Modifier) {
                     putExtra("tone", tone)
                     putExtra("mode", mode)
                     putExtra("content", inputText)
+                    putExtra("type", "2")
                 }
                 context.startActivity(intent)
             },
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding() // 👈 自动加上导航栏高度
                 .height(56.dp)
         ) {
             Text("转换")

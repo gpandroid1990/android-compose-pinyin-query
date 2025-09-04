@@ -4,4 +4,6 @@
     <string name="query_sentence">句子模式</string>
     <string name="query_history">历史记录</string>
     <string name="convert_result">转换结果</string>
+    <string name="app_about">关于应用</string>
+    <string name="title_activity_about">AboutActivity</string>
 </resources>

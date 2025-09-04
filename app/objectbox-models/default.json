@@ -4,39 +4,55 @@
   "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
   "entities": [
     {
-      "id": "1:1180826931970714362",
-      "lastPropertyId": "3:9033812956485456139",
-      "name": "PinYinEntity",
+      "id": "2:6585623785358941593",
+      "lastPropertyId": "5:3199609045626989709",
+      "name": "HanZiEntity",
       "properties": [
         {
-          "id": "1:7063168334818088995",
+          "id": "1:2919718005395854626",
           "name": "id",
           "type": 6,
           "flags": 1
         },
         {
-          "id": "2:1811586296523932652",
-          "name": "content",
+          "id": "2:6952968842243949329",
+          "name": "hanzi",
           "type": 9
         },
         {
-          "id": "3:9033812956485456139",
-          "name": "pinyin",
-          "type": 9
+          "id": "3:8066546652153347036",
+          "name": "type",
+          "type": 5
+        },
+        {
+          "id": "4:922656809087934659",
+          "name": "createdAt",
+          "type": 6
+        },
+        {
+          "id": "5:3199609045626989709",
+          "name": "updatedAt",
+          "type": 6
         }
       ],
       "relations": []
     }
   ],
-  "lastEntityId": "1:1180826931970714362",
+  "lastEntityId": "2:6585623785358941593",
   "lastIndexId": "0:0",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,
   "modelVersionParserMinimum": 5,
-  "retiredEntityUids": [],
+  "retiredEntityUids": [
+    1180826931970714362
+  ],
   "retiredIndexUids": [],
-  "retiredPropertyUids": [],
+  "retiredPropertyUids": [
+    7063168334818088995,
+    1811586296523932652,
+    9033812956485456139
+  ],
   "retiredRelationUids": [],
   "version": 1
 }
