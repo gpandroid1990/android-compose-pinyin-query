@@ -137,15 +137,17 @@ fun HanziPinyinGrid(
         items = StringUtils.loadHanziItems(tone, mode, content)
     }
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 60.dp), // 每个 item 至少 80dp 宽
+        columns = GridCells.Adaptive(minSize = 50.dp), // 每个 item 至少 80dp 宽
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+
         contentPadding = PaddingValues(
             top = paddingValues.calculateTopPadding() + 16.dp,
             bottom = paddingValues.calculateBottomPadding() + 16.dp,
-            start = 16.dp,
-            end = 16.dp
+            start = 8.dp,
+            end = 8.dp
         ),
+        modifier = Modifier.background(color = Color.White)
     ) {
         items(items) { item ->
             HanziPinyinCard(item)
@@ -157,31 +159,22 @@ fun HanziPinyinGrid(
 
 @Composable
 fun HanziPinyinCard(item: HanziItem) {
-    Card(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)// 保持正方形
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier
-                .background(color = Color.White)
-                .fillMaxWidth()
-                .padding(2.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // 拼音
-            Text(
-                text = item.pinyin,
-                style = MaterialTheme.typography.bodyMedium.copy(color = Green, fontSize = 18.sp)
-            )
-            // 汉字
-            Text(
-                text = item.hanzi,
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
+        // 拼音
+        Text(
+            text = item.pinyin,
+            style = MaterialTheme.typography.bodyMedium.copy(color = Green, fontSize = 18.sp)
+        )
+        // 汉字
+        Text(
+            text = item.hanzi,
+            style = MaterialTheme.typography.titleLarge
+        )
     }
 }
 

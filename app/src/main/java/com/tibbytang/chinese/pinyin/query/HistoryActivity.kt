@@ -300,15 +300,16 @@ fun HanziPinyinResultGrid(
         val topPadding = innerPadding.calculateTopPadding()
         val bottomPadding = innerPadding.calculateBottomPadding()
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 60.dp), // 每个 item 至少 80dp 宽
+            columns = GridCells.Adaptive(minSize = 50.dp), // 每个 item 至少 80dp 宽
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(
                 top = topPadding + 16.dp,
                 bottom = bottomPadding + 16.dp,
                 start = 16.dp,
                 end = 16.dp
             ),
+            modifier = Modifier.background(color = Color.White)
         ) {
             items(items) { item ->
                 HanziPinyinCard(item)
