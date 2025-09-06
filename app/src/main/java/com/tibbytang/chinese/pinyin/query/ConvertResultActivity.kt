@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,7 +31,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -40,9 +43,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import com.hankcs.hanlp.HanLP
 import com.tibbytang.chinese.pinyin.query.respository.HanZiRepository
+import com.tibbytang.chinese.pinyin.query.ui.theme.Green
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -85,12 +92,17 @@ class ConvertResultActivity : ComponentActivity() {
                                 HanZiRepository().upsert(content, 2)
                                 Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT).show()
                             },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Green, // 背景颜色（蓝色）
+                                contentColor = Color.White          // 文字颜色
+                            ),
+                            shape = RoundedCornerShape(12.dp), // 圆角半径大小
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(12.dp)
                                 .navigationBarsPadding() // 👈 自动加上导航栏高度
                         ) {
-                            Text("保存")
+                            Text("保存", style = TextStyle(fontSize = 18.sp, color = Color.White))
                         }
                     }
                 ) { innerPadding ->
@@ -122,21 +134,18 @@ fun HanziPinyinGrid(
     // 协程加载数据（只会在首次进入时触发）
     LaunchedEffect(Unit) {
         // 这里可以调用 suspend 函数加载数据
-        items = loadHanziItems(tone, mode, content)
+        items = StringUtils.loadHanziItems(tone, mode, content)
     }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 60.dp), // 每个 item 至少 80dp 宽
-        contentPadding = PaddingValues(2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = paddingValues.calculateTopPadding(),
-                bottom = paddingValues.calculateBottomPadding()
-            )
-            .fillMaxSize()
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(
+            top = paddingValues.calculateTopPadding() + 16.dp,
+            bottom = paddingValues.calculateBottomPadding() + 16.dp,
+            start = 16.dp,
+            end = 16.dp
+        ),
     ) {
         items(items) { item ->
             HanziPinyinCard(item)
@@ -145,40 +154,19 @@ fun HanziPinyinGrid(
 
 }
 
-suspend fun loadHanziItems(tone: Boolean, mode: Boolean, content: String): List<HanziItem> {
-    // 模拟耗时
-    val hanziItems = mutableListOf<HanziItem>()
-    if (content.isNotEmpty()) {
-        for (element in content) {
-            var text = element.toString()
-            var pinyin: String
-            if (tone) {
-                pinyin = HanLP.convertToPinyinList(text)[0].pinyinWithToneMark
-            } else {
-                pinyin = HanLP.convertToPinyinList(text)[0].pinyinWithoutTone
-            }
-            if (pinyin == "none") {
-                pinyin = ""
-            }
-            if (!mode) {
-                text = ""
-            }
-            hanziItems.add(HanziItem(0, text, pinyin))
-        }
-    }
-    return hanziItems
-}
 
 @Composable
 fun HanziPinyinCard(item: HanziItem) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .wrapContentHeight(), // 保持正方形
+            .wrapContentHeight(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)// 保持正方形
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .background(color = Color.White)
+                .fillMaxWidth()
                 .padding(2.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -186,9 +174,8 @@ fun HanziPinyinCard(item: HanziItem) {
             // 拼音
             Text(
                 text = item.pinyin,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium.copy(color = Green, fontSize = 18.sp)
             )
-            Spacer(modifier = Modifier.height(2.dp))
             // 汉字
             Text(
                 text = item.hanzi,

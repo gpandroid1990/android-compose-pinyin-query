@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,10 +33,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -103,7 +106,8 @@ fun HanziListScreen(
             contentPadding = innerPadding,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 16.dp, end = 16.dp),
+                .background(color = Color(0XFFF2FBFF))
+                .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(hanziList) { entity ->
@@ -119,10 +123,16 @@ fun HanziCard(entity: HanZiEntity, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
+
             .clickable { onClick() }, // 点击事件
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .background(Color.White)
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
             // 标题：汉字
             Text(
                 text = entity.hanzi,
@@ -227,8 +237,8 @@ fun PinyinWordResultPage(
         Box(
             modifier = Modifier
                 .padding(
-                    top = topPadding,
-                    bottom = bottomPadding,
+                    top = topPadding + 16.dp,
+                    bottom = bottomPadding + 16.dp,
                     start = 16.dp,
                     end = 16.dp
                 )
@@ -243,12 +253,13 @@ fun PinyinWordResultPage(
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
+                            .background(color = Color.White)
                             .padding(16.dp)
                     ) {
                         item {
                             Text(
                                 text = pinyinResult,
-                                style = MaterialTheme.typography.bodyLarge
+                                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp)
                             )
                         }
                     }
@@ -277,7 +288,7 @@ fun HanziPinyinResultGrid(
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("单词模式") },
+                title = { Text("句子模式") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -290,16 +301,14 @@ fun HanziPinyinResultGrid(
         val bottomPadding = innerPadding.calculateBottomPadding()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 60.dp), // 每个 item 至少 80dp 宽
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    top = topPadding,
-                    bottom = bottomPadding,
-                    start = 16.dp,
-                    end = 16.dp
-                )
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(
+                top = topPadding + 16.dp,
+                bottom = bottomPadding + 16.dp,
+                start = 16.dp,
+                end = 16.dp
+            ),
         ) {
             items(items) { item ->
                 HanziPinyinCard(item)

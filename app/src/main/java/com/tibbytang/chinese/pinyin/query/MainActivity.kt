@@ -33,9 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryTheme
+import com.tibbytang.chinese.pinyin.query.ui.theme.Green
 import com.tibbytang.chinese.pinyin.query.utils.FastClickUtil
 
 class MainActivity : ComponentActivity() {
@@ -125,7 +128,7 @@ fun FeatureCard(
             .padding(16.dp)
             .clickable { onClick() },  // 点击事件
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFBBDEFB) // 卡片背景色（浅蓝）
+            containerColor = Green // 卡片背景色（浅蓝）
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         shape = RoundedCornerShape(16.dp) // 圆角
@@ -139,12 +142,16 @@ fun FeatureCard(
         ) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
             )
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, // 小三角箭头
                 contentDescription = "Arrow",
-                tint = Color.Gray
+                tint = Color.White
             )
         }
     }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -34,11 +35,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryTheme
+import com.tibbytang.chinese.pinyin.query.ui.theme.Green
 
 class SentenceActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -160,12 +165,17 @@ fun SentencePage(modifier: Modifier = Modifier) {
                 }
                 context.startActivity(intent)
             },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Green, // 背景颜色（蓝色）
+                contentColor = Color.White          // 文字颜色
+            ),
+            shape = RoundedCornerShape(12.dp), // 圆角半径大小
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding() // 👈 自动加上导航栏高度
                 .height(56.dp)
         ) {
-            Text("转换")
+            Text("转换", style = TextStyle(fontSize = 18.sp, color = Color.White))
         }
     }
 }
