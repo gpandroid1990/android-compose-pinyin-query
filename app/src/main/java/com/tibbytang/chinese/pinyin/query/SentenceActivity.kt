@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryTheme
 import com.tibbytang.chinese.pinyin.query.ui.theme.Green
+import com.tibbytang.chinese.pinyin.query.widget.AdMobBanner
 
 class SentenceActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -151,6 +152,9 @@ fun SentencePage(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f)
                 )
             }
+            Spacer(modifier = Modifier.height(16.dp))
+            AdMobBanner(adUnitId = BuildConfig.PINYIN_BANNER_ADS)
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
         // 转换按钮

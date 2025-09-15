@@ -33,10 +33,11 @@ android {
 
     buildTypes {
         debug {
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713" // 测试ID
             buildConfigField(
                 "String",
                 "PINYIN_BANNER_ADS",
-                "\"ca-app-pub-3940256099942544/6300978111\""
+                "\"ca-app-pub-3940256099942544/9214589741\""
             )
             buildConfigField(
                 "String",
@@ -46,7 +47,7 @@ android {
             buildConfigField(
                 "String",
                 "PINYIN_SCREEN_ADS",
-                "\"ca-app-pub-3940256099942544/1033173712\""
+                "\"ca-app-pub-3940256099942544/9257395921\""
             )
             buildConfigField("String", "APP_NAME", "\"pinyin-query\"")
             signingConfig = signingConfigs.getByName("release")
@@ -57,6 +58,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-7840973199977105~3968449490" // 测试ID
             buildConfigField(
                 "String",
                 "PINYIN_BANNER_ADS",
@@ -118,6 +120,9 @@ dependencies {
     implementation(libs.hanlp)
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.appcompat)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

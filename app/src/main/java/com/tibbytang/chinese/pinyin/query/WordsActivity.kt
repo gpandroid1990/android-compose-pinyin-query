@@ -51,7 +51,9 @@ import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryThem
 import com.tibbytang.chinese.pinyin.query.ui.theme.Green
 import com.tibbytang.chinese.pinyin.query.ui.theme.Purple40
 import com.tibbytang.chinese.pinyin.query.ui.theme.Purple80
+import com.tibbytang.chinese.pinyin.query.utils.FastClickUtil
 import com.tibbytang.chinese.pinyin.query.utils.StringUtils
+import com.tibbytang.chinese.pinyin.query.widget.AdMobBanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,11 +86,13 @@ class WordsActivity : ComponentActivity() {
                         if (inputText.isNotEmpty()) { // 👈 只有拼音结果不为空时才显示按钮
                             Button(
                                 onClick = {
-                                    // 这里可以拿到输入的值
-                                    val text = inputText
-                                    HanZiRepository().upsert(text, 1) // 比如 type=1
-                                    Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT)
-                                        .show()
+                                    if (FastClickUtil.isNotFastClick()) {
+                                        // 这里可以拿到输入的值
+                                        val text = inputText
+                                        HanZiRepository().upsert(text, 1) // 比如 type=1
+                                        Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT)
+                                            .show()
+                                    }
                                 },
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Green, // 背景颜色（蓝色）
@@ -152,9 +156,10 @@ fun PinyinQueryPage(
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         if (inputText.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            AdMobBanner(adUnitId = BuildConfig.PINYIN_BANNER_ADS)
+            Spacer(modifier = Modifier.height(16.dp))
             Card(
                 modifier = Modifier
                     .fillMaxWidth()

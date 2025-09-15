@@ -3,8 +3,6 @@ package com.tibbytang.chinese.pinyin.query.respository
 import com.tibbytang.chinese.pinyin.query.app.ObjectBox
 import com.tibbytang.chinese.pinyin.query.entity.HanZiEntity
 import com.tibbytang.chinese.pinyin.query.entity.HanZiEntity_
-import io.objectbox.Box
-import io.objectbox.kotlin.query
 
 class HanZiRepository() {
     private val box = ObjectBox.store.boxFor(HanZiEntity::class.java);
@@ -33,5 +31,9 @@ class HanZiRepository() {
         val list = query.find()
         query.close()
         return list
+    }
+
+    fun deleteHanziEntity(id: Long) {
+        box.remove(id)
     }
 }

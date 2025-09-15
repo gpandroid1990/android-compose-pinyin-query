@@ -6,4 +6,11 @@
     <string name="query_history">历史记录</string>
     <string name="convert_result">转换结果</string>
     <string name="app_about">关于应用</string>
+    <string name="email_content">你有什么想对我们说的!\n
+        \n
+        Device:%s\n
+        iOS/Android：%s\n
+        Version:%s\n
+        System:%s\n
+    </string>
 </resources>

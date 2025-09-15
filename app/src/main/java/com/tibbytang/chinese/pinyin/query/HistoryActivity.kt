@@ -1,6 +1,5 @@
 package com.tibbytang.chinese.pinyin.query
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +14,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -24,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +33,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -39,14 +40,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.hankcs.hanlp.HanLP
+import androidx.navigation.navArgument
 import com.tibbytang.chinese.pinyin.query.entity.HanZiEntity
 import com.tibbytang.chinese.pinyin.query.respository.HanZiRepository
 import com.tibbytang.chinese.pinyin.query.ui.theme.AndroidcomposepinyinqueryTheme
+import com.tibbytang.chinese.pinyin.query.ui.theme.Green
 import com.tibbytang.chinese.pinyin.query.utils.StringUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -65,8 +69,7 @@ class HistoryActivity : ComponentActivity() {
                 val navController = rememberNavController()
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     AppNavHost(
-                        navController = navController,
-                        modifier = Modifier.padding(innerPadding)
+                        navController = navController
                     )
                 }
             }
@@ -78,17 +81,36 @@ class HistoryActivity : ComponentActivity() {
 @Composable
 fun HanziListScreen(
     repository: HanZiRepository,
+    navController: NavHostController,
     onItemClick: (entity: HanZiEntity) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var hanziList by remember { mutableStateOf<List<HanZiEntity>>(emptyList()) }
     val context = LocalContext.current
-    // 页面启动时加载数据
-    LaunchedEffect(Unit) {
+
+    // 封装一个刷新方法
+    fun refreshData() {
         scope.launch {
-            hanziList = repository.getAllOrderByCreatedAtDesc()  // 按 createdAt 降序
+            hanziList = repository.getAllOrderByCreatedAtDesc()
         }
     }
+
+    // 页面启动时加载数据
+    LaunchedEffect(Unit) {
+        refreshData()
+    }
+
+    // 监听 NavController 回传的刷新信号
+    val result = navController.currentBackStackEntry
+        ?.savedStateHandle
+        ?.getLiveData<Boolean>("refreshNeeded")
+    result?.observe(LocalLifecycleOwner.current) { refresh ->
+        if (refresh == true) {
+            refreshData() // 🔄 重新拉取数据
+            navController.currentBackStackEntry?.savedStateHandle?.set("refreshNeeded", false) // 重置
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing, // 只保留系统安全区域
         topBar = {
@@ -106,7 +128,7 @@ fun HanziListScreen(
             contentPadding = innerPadding,
             modifier = Modifier
                 .fillMaxSize()
-                .background(color = Color(0XFFF2FBFF))
+                .background(Color.White)
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -115,7 +137,6 @@ fun HanziListScreen(
             }
         }
     }
-
 }
 
 @Composable
@@ -123,7 +144,6 @@ fun HanziCard(entity: HanZiEntity, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-
             .clickable { onClick() }, // 点击事件
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
@@ -145,8 +165,8 @@ fun HanziCard(entity: HanZiEntity, onClick: () -> Unit) {
 
             // 类型
             Text(
-                text = if (entity.type == 1) "单词模式" else "句子模式",
-                style = MaterialTheme.typography.bodyMedium
+                text = if (entity.type == 1) "#单词模式" else "#句子模式",
+                style = MaterialTheme.typography.bodyMedium.copy(color = Green)
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -167,28 +187,55 @@ fun HanziCard(entity: HanZiEntity, onClick: () -> Unit) {
 }
 
 @Composable
-fun AppNavHost(navController: NavHostController, modifier: Modifier) {
+fun AppNavHost(navController: NavHostController) {
     NavHost(navController, startDestination = Screen.History.route) {
         composable(Screen.History.route) {
             HanziListScreen(
                 onItemClick = { entity ->
                     if (entity.type == 1) {
-                        navController.navigate(Screen.PinyinWordResult.createRoute(entity.hanzi))
+                        navController.navigate(
+                            Screen.PinyinWordResult.createRoute(
+                                entity.id,
+                                entity.hanzi
+                            )
+                        )
                     } else {
-                        navController.navigate(Screen.HanziPinyinResultGrid.createRoute(entity.hanzi))
+                        navController.navigate(
+                            Screen.HanziPinyinResultGrid.createRoute(
+                                entity.id,
+                                entity.hanzi
+                            )
+                        )
                     }
                 },
                 repository = HanZiRepository(),
+                navController = navController
             )
         }
-        composable(Screen.PinyinWordResult.route) { backStackEntry ->
+        composable(
+            route = Screen.PinyinWordResult.route,
+            arguments = listOf(
+                navArgument("id") { type = NavType.LongType },
+                navArgument("hanzi") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: 0L
             val hanzi = backStackEntry.arguments?.getString("hanzi") ?: ""
-            PinyinWordResultPage(hanzi, navController)
+            PinyinWordResultPage(id, hanzi, navController)
         }
-        composable(Screen.HanziPinyinResultGrid.route) { backStackEntry ->
+
+        composable(
+            route = Screen.HanziPinyinResultGrid.route,
+            arguments = listOf(
+                navArgument("id") { type = NavType.LongType },
+                navArgument("hanzi") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val id = backStackEntry.arguments?.getLong("id") ?: 0L
             val hanzi = backStackEntry.arguments?.getString("hanzi") ?: ""
             HanziPinyinResultGrid(
-                tone = true, // 这里你可以根据需要传
+                id,
+                tone = true,
                 mode = true,
                 content = hanzi,
                 navController = navController
@@ -199,22 +246,26 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier) {
 
 sealed class Screen(val route: String) {
     object History : Screen("history")
-    object PinyinWordResult : Screen("pinyin_word_result/{hanzi}") {
-        fun createRoute(hanzi: String) = "pinyin_word_result/$hanzi"
+    object PinyinWordResult : Screen("pinyinWordResult?id={id}&hanzi={hanzi}") {
+        fun createRoute(id: Long, hanzi: String) =
+            "pinyinWordResult?id=$id&hanzi=$hanzi"
     }
 
-    object HanziPinyinResultGrid : Screen("hanzi_pinyin_grid/{hanzi}") {
-        fun createRoute(hanzi: String) = "hanzi_pinyin_grid/$hanzi"
+    object HanziPinyinResultGrid : Screen("hanziPinyinResult?id={id}&hanzi={hanzi}") {
+        fun createRoute(id: Long, hanzi: String) =
+            "hanziPinyinResult?id=$id&hanzi=$hanzi"
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PinyinWordResultPage(
+    id: Long,
     inputText: String,
     navController: NavHostController,
 ) {
     var pinyinResult by remember { mutableStateOf("") }
+    var showDeleteDialog by remember { mutableStateOf(false) } // 控制弹框是否显示
     LaunchedEffect(inputText) {
         pinyinResult = withContext(Dispatchers.Default) {
             StringUtils.convertToPinyin(inputText)
@@ -228,10 +279,20 @@ fun PinyinWordResultPage(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
+                },
+                actions = {
+                    // 右上角删除按钮
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "删除"
+                        )
+                    }
                 }
             )
-        }
-    ) { innerPadding ->
+        },
+
+        ) { innerPadding ->
         val topPadding = innerPadding.calculateTopPadding()
         val bottomPadding = innerPadding.calculateBottomPadding()
         Box(
@@ -265,6 +326,32 @@ fun PinyinWordResultPage(
                     }
                 }
             }
+            // 删除确认弹框
+            if (showDeleteDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteDialog = false },
+                    title = { Text("确认删除") },
+                    text = { Text("删除后不可恢复，确定要删除吗？") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            // 确认删除逻辑：清空列表
+                            showDeleteDialog = false
+                            HanZiRepository().deleteHanziEntity(id)
+                            navController.previousBackStackEntry
+                                ?.savedStateHandle
+                                ?.set("refreshNeeded", true)
+                            navController.popBackStack()
+                        }) {
+                            Text("确定删除", color = Color.Red, fontSize = 18.sp)
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteDialog = false }) {
+                            Text("取消", fontSize = 18.sp)
+                        }
+                    }
+                )
+            }
         }
     }
 }
@@ -272,6 +359,7 @@ fun PinyinWordResultPage(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HanziPinyinResultGrid(
+    id: Long,
     tone: Boolean,
     mode: Boolean,
     content: String,
@@ -279,12 +367,13 @@ fun HanziPinyinResultGrid(
 ) {
     // 用状态保存数据
     var items by remember { mutableStateOf<List<HanziItem>>(emptyList()) }
+    var showDeleteDialog by remember { mutableStateOf(false) } // 控制弹框是否显示
 
     // 协程加载数据（只会在首次进入时触发）
     LaunchedEffect(Unit) {
-        // 这里可以调用 suspend 函数加载数据
         items = StringUtils.loadHanziItems(tone, mode, content)
     }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -293,14 +382,24 @@ fun HanziPinyinResultGrid(
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
+                },
+                actions = {
+                    // 右上角删除按钮
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "删除"
+                        )
+                    }
                 }
             )
         }
     ) { innerPadding ->
         val topPadding = innerPadding.calculateTopPadding()
         val bottomPadding = innerPadding.calculateBottomPadding()
+
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 50.dp), // 每个 item 至少 80dp 宽
+            columns = GridCells.Adaptive(minSize = 50.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(
@@ -314,6 +413,33 @@ fun HanziPinyinResultGrid(
             items(items) { item ->
                 HanziPinyinCard(item)
             }
+        }
+
+        // 删除确认弹框
+        if (showDeleteDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteDialog = false },
+                title = { Text("确认删除") },
+                text = { Text("删除后不可恢复，确定要删除吗？") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        // 确认删除逻辑：清空列表
+                        showDeleteDialog = false
+                        HanZiRepository().deleteHanziEntity(id)
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set("refreshNeeded", true)
+                        navController.popBackStack()
+                    }) {
+                        Text("确定删除", color = Color.Red, fontSize = 18.sp)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteDialog = false }) {
+                        Text("取消", fontSize = 18.sp)
+                    }
+                }
+            )
         }
     }
 }

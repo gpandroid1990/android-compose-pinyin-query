@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.hankcs.hanlp.HanLP
 import com.tibbytang.chinese.pinyin.query.respository.HanZiRepository
 import com.tibbytang.chinese.pinyin.query.ui.theme.Green
+import com.tibbytang.chinese.pinyin.query.utils.FastClickUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,8 +90,11 @@ class ConvertResultActivity : ComponentActivity() {
                     }, bottomBar = {
                         Button(
                             onClick = {
-                                HanZiRepository().upsert(content, 2)
-                                Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT).show()
+                                if (FastClickUtil.isNotFastClick()) {
+                                    HanZiRepository().upsert(content, 2)
+                                    Toast.makeText(localContext, "保存成功", Toast.LENGTH_SHORT)
+                                        .show()
+                                }
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Green, // 背景颜色（蓝色）
