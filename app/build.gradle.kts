@@ -1,12 +1,17 @@
 import org.gradle.kotlin.dsl.implementation
-
+import java.text.SimpleDateFormat
+import java.util.Date
+val simpleDateFormat = SimpleDateFormat("yyyyMMdd_HHmmss")
+val buildTime = simpleDateFormat.format(Date())
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-    id("io.objectbox")   // ✅ 这里不用再写版本
+    // Apply the kapt plugin
+    alias(libs.plugins.kotlin.kapt)
+    // Apply the ObjectBox plugin
+    alias(libs.plugins.objectbox)
 }
 
 android {
@@ -26,11 +31,13 @@ android {
         applicationId = "com.tibbytang.chinese.pinyin.query"
         minSdk = 24
         targetSdk = 36
-        versionCode = 11
-        versionName = "2.0.0"
+        versionCode = 14
+        versionName = "2.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-
+    base {
+        archivesName.set("Android-PinynQuery-${defaultConfig.versionName}-${defaultConfig.versionCode}-${buildTime}")
+    }
     buildTypes {
         debug {
             manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713" // 测试ID
@@ -80,11 +87,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
     buildFeatures {
         compose = true
@@ -114,8 +118,8 @@ dependencies {
     // When using the BoM, you don't specify versions in Firebase library dependencies
 
     // Declare the dependency for the Firebase SDK for Google Analytics
-    implementation(libs.firebase.analytics.ktx)
-    implementation(libs.firebase.crashlytics.ktx)
+//    implementation(libs.firebase.analytics.ktx)
+//    implementation(libs.firebase.crashlytics.ktx)
     implementation(libs.drakeet.multitype)
     implementation(libs.hanlp)
     implementation(libs.androidx.navigation.runtime.ktx)
@@ -123,6 +127,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.appcompat)
+    implementation(libs.compose.material.icons)
+    implementation(libs.androidx.compose.material.icons.extended)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
